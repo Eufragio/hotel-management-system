@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import * as signalR from '@microsoft/signalr';
-import { notificationService, Notification } from '../services/api';
+import { notificationService, Notification, API_BASE_URL } from '../services/api';
 import toast from 'react-hot-toast';
 
 interface NotificationContextType {
@@ -27,7 +27,7 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
 
         // Setup SignalR Bundle
         const newConnection = new signalR.HubConnectionBuilder()
-            .withUrl("http://localhost:5036/hubs/notifications") // Adjust URL if needed
+            .withUrl(`${API_BASE_URL}/hubs/notifications`)
             .withAutomaticReconnect()
             .build();
 

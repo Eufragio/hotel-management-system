@@ -3,8 +3,11 @@ import { Room, RoomType, CreateRoomRequest, UpdateRoomRequest, Reservation, Crea
 
 export { type Room, type RoomType, type CreateRoomRequest, type UpdateRoomRequest, type Reservation, type CreateReservationRequest, type Guest, ReservationStatus, RoomStatus, type CreateRoomTypeRequest, type CreateGuestRequest, type UpdateGuestRequest, type DashboardStats, type DashboardStatsComparison, type StatChanges, type RevenueChartData }; // Export for usage in other files
 
+// Base URL of the backend (no trailing slash). Set VITE_API_URL in production.
+export const API_BASE_URL: string = (import.meta.env.VITE_API_URL ?? 'http://localhost:5036').replace(/\/+$/, '');
+
 const api = axios.create({
-    baseURL: 'http://localhost:5036/api', // Updated to match running backend port
+    baseURL: `${API_BASE_URL}/api`,
     headers: {
         'Content-Type': 'application/json',
     },
