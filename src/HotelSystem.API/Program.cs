@@ -5,10 +5,8 @@ using HotelSystem.Infrastructure.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 Console.WriteLine($"[DEBUG] Environment: {builder.Environment.EnvironmentName}");
 Console.WriteLine($"[DEBUG] ContentRoot Path: {builder.Environment.ContentRootPath}");
-Console.WriteLine($"[DEBUG] Connection String: {connectionString}");
 
 builder.Services.AddApplicationServices();
 builder.Services.AddInfrastructureServices(builder.Configuration);
@@ -33,8 +31,8 @@ builder.Services.AddSignalR();
 
 var app = builder.Build();
 
-// Seed Database in Development
-if (app.Environment.IsDevelopment())
+// Migrate + seed the database in Development, or in any environment with Seed:Enabled=true
+if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Seed:Enabled"))
 {
     using (var scope = app.Services.CreateScope())
     {
@@ -64,9 +62,13 @@ app.UseSwaggerUI(options =>
 
 // app.UseHttpsRedirection();
 
+// Allowed origins come from Cors:AllowedOrigins (array); defaults to the local Vite dev server
+var allowedOrigins = app.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+    ?? new[] { "http://localhost:5173" };
+
 app.UseCors(builder =>
 {
-    builder.WithOrigins("http://localhost:5173") // Adjust port if needed
+    builder.WithOrigins(allowedOrigins)
            .AllowAnyMethod()
            .AllowAnyHeader()
            .AllowCredentials();
